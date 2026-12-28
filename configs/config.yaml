@@ -1,0 +1,46 @@
+project:
+  name: "covid19-spark-batch"
+  timezone: "UTC"
+
+paths:
+  bronze_raw_dir: "data/bronze"
+  bronze_parquet_dir: "data/bronze/parquet"
+  silver_dir: "data/silver"
+  gold_dir: "data/gold"
+  reports_dir: "reports"
+
+files:
+  coverage: "coverage.csv"
+  daily_full: "covid_daily_full.csv"
+  daily_hospital_icu: "covid_daily_hospital_icu.csv"
+  daily_testing: "covid_daily_testing.csv"
+  daily_vaccinations: "covid_daily_vaccinations.csv"
+  excess_mortality: "covid_excess_mortality.csv"
+  who_weekly: "covid_who_weekly.csv"
+
+rules:
+  owid_aggregate_codes:
+    - "OWID_AFR"
+    - "OWID_ASI"
+    - "OWID_EUN"
+    - "OWID_EUR"
+    - "OWID_HIC"
+    - "OWID_LIC"
+    - "OWID_LMC"
+    - "OWID_NAM"
+    - "OWID_OCE"
+    - "OWID_SAM"
+    - "OWID_UMC"
+    - "OWID_WRL"
+  who_excluded_regions:
+    - "OTHER"
+  calendar_start: "2020-01-05"
+  calendar_end: "2026-12-06"
+
+expected_counts:
+  dim_pays: 243
+  dim_temps_sundays: 362
+  owid_weekly_rows: 57569
+  who_weekly_mapped_rows: 84708
+  fact_covid_weekly: 86105
+  fact_excess_mortality: 18855

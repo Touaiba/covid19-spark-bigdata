@@ -1,0 +1,16 @@
+# Donnees et sorties lourdes
+data/bronze/*.csv
+data/bronze/*.zip
+data/silver/
+data/gold/
+
+# Environnement Python
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+
+# Systeme / IDE
+.DS_Store
+Thumbs.db
+.vscode/
