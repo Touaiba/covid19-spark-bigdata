@@ -1,0 +1,54 @@
+{
+  "kpi_weekly_country_rows": 86339,
+  "negative_incidence_rows_who_corrections": 1,
+  "negative_cfr_rows": 0,
+  "kpi_hospital_vacc_rows": 19527,
+  "kpi_hospital_vacc_countries_with_hosp": 46,
+  "kpi_hospital_vacc_countries_with_vacc": 221,
+  "kpi_excess_mortality_rows": 650,
+  "kpi_socio_eco_summary_rows": 243,
+  "correlations": {
+    "aged_65_older_vs_deaths_per_million": {
+      "correlation": 0.6752387106408356,
+      "n_countries": 190
+    },
+    "gdp_per_capita_vs_deaths_per_million": {
+      "correlation": 0.2819383424727181,
+      "n_countries": 193
+    },
+    "aged_65_older_vs_cfr": {
+      "correlation": -0.2170394474846965,
+      "n_countries": 188
+    },
+    "gdp_per_capita_vs_cfr": {
+      "correlation": -0.2945949892481447,
+      "n_countries": 192
+    },
+    "gdp_per_capita_vs_vaccination": {
+      "correlation": 0.5724682573187378,
+      "n_countries": 189
+    },
+    "aged_65_older_vs_vaccination": {
+      "correlation": 0.4171172261403418,
+      "n_countries": 185
+    }
+  },
+  "sample_check_morocco": {
+    "last_week_date": "2026-12-13",
+    "new_cases_last_week": null,
+    "incidence_per_100k_last_week": null,
+    "incidence_ma4_per_100k_last_week": null,
+    "cfr_pct_last_week": 1.274709467092482,
+    "deaths_per_million_final": 436.79,
+    "cfr_final_pct": 1.274709467092482,
+    "fully_vaccinated_per_hundred_max": 62.8
+  },
+  "gold_tables": [
+    "kpi_weekly_country",
+    "kpi_hospital_vacc",
+    "kpi_excess_mortality",
+    "kpi_socio_eco_summary",
+    "kpi_socio_eco_correlations"
+  ],
+  "explain_file": "reports/gold_explain.txt"
+}

@@ -1,13 +1,13 @@
 {
   "dim_pays_rows": 243,
-  "dim_temps_sundays": 362,
+  "dim_temps_sundays": 363,
   "who_iso_mapping_rows": 234,
   "owid_aggregates_rows": 2895,
-  "fact_covid_weekly_rows": 86105,
+  "fact_covid_weekly_rows": 86339,
   "fact_covid_weekly_by_source": {
     "OWID_ONLY": 1397,
     "BOTH": 56172,
-    "WHO_ONLY": 28536
+    "WHO_ONLY": 28770
   },
   "fact_excess_mortality_rows": 18855,
   "fact_excess_mortality_by_cadence": {
@@ -21,11 +21,11 @@
   "who_negative_correction_rows": 31,
   "country_coverage_rows": 243,
   "sample_check_morocco": {
-    "total_weeks": 362,
+    "total_weeks": 363,
     "weeks_with_hosp": 0,
     "weeks_with_testing": 121,
     "weeks_with_vacc": 103,
-    "last_week_date": "2026-12-06",
+    "last_week_date": "2026-12-13",
     "cum_cases_who": 1279115,
     "cum_deaths_who": 16305
   },

@@ -35,12 +35,12 @@ rules:
   who_excluded_regions:
     - "OTHER"
   calendar_start: "2020-01-05"
-  calendar_end: "2026-12-06"
+  calendar_end: "2026-12-13"
 
 expected_counts:
   dim_pays: 243
-  dim_temps_sundays: 362
+  dim_temps_sundays: 363
   owid_weekly_rows: 57569
-  who_weekly_mapped_rows: 84708
-  fact_covid_weekly: 86105
+  who_weekly_mapped_rows: 84942
+  fact_covid_weekly: 86339
   fact_excess_mortality: 18855
