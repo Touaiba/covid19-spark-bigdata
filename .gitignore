@@ -15,3 +15,6 @@ __pycache__/
 Thumbs.db
 .vscode/
 data/bronze/parquet/
+covid19-venv/
+data/sample_demo/
+

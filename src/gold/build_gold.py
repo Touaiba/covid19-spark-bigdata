@@ -218,6 +218,16 @@ def build_gold() -> None:
         FROM fact_excess_mortality
         GROUP BY iso_code, location, cadence, year
     """)
+    # Plan explain() sur GROUP BY (HashAggregate + Exchange)
+    buf_gb = io.StringIO()
+    with redirect_stdout(buf_gb):
+        kpi_excess.explain(mode="extended")
+    gb_text = buf_gb.getvalue()
+    if not gb_text.strip():
+        gb_text = kpi_excess._jdf.queryExecution().toString()
+    (reports_dir / "gold_explain_groupby.txt").write_text(gb_text, encoding="utf-8")
+    # --------------------------------------------------------------
+
     kpi_excess.write.mode("overwrite").parquet(
         str(gold_dir / "kpi_excess_mortality")
     )
@@ -307,7 +317,7 @@ def build_gold() -> None:
         str(gold_dir / "kpi_socio_eco_correlations")
     )
 
-    # ------------------------------------------------------------------
+   # ------------------------------------------------------------------
     # Validation Gold + résumé pour P2 / Streamlit
     # ------------------------------------------------------------------
     kpi_weekly_r = spark.read.parquet(str(gold_dir / "kpi_weekly_country"))
@@ -316,6 +326,18 @@ def build_gold() -> None:
     kpi_socio_r = spark.read.parquet(str(gold_dir / "kpi_socio_eco_summary"))
     corr_r = spark.read.parquet(str(gold_dir / "kpi_socio_eco_correlations"))
 
+    # Plan explain() : exemple PartitionFilters (WHERE year = 2022)
+    pruned_q = kpi_weekly_r.filter(F.col("year") == 2022).agg(
+        F.sum("new_cases").alias("total_cases_2022")
+    )
+    buf_pr = io.StringIO()
+    with redirect_stdout(buf_pr):
+        pruned_q.explain(mode="formatted")
+    pr_text = buf_pr.getvalue()
+    if not pr_text.strip():
+        pr_text = pruned_q._jdf.queryExecution().toString()
+    (reports_dir / "gold_explain_pruning.txt").write_text(pr_text, encoding="utf-8")
+
     n_weekly = assert_unique_pk(
         kpi_weekly_r, ["iso_code", "week_end_sunday"], "kpi_weekly_country"
     )
@@ -323,7 +345,9 @@ def build_gold() -> None:
     n_fact_silver = fact.count()
     assert n_weekly == n_fact_silver, \
         f"Gold a perdu {n_fact_silver - n_weekly} lignes Silver ! ({n_weekly} vs {n_fact_silver})"
-    n_hosp = kpi_hosp_r.count()
+    n_hosp = assert_unique_pk(
+        kpi_hosp_r, ["iso_code", "week_end_sunday"], "kpi_hospital_vacc"
+    )
     n_excess = assert_unique_pk(
         kpi_excess_r, ["location", "cadence", "year"], "kpi_excess_mortality"
     )

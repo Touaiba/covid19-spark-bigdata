@@ -1,0 +1,43 @@
+== Physical Plan ==
+AdaptiveSparkPlan (6)
++- HashAggregate (5)
+   +- Exchange (4)
+      +- HashAggregate (3)
+         +- Project (2)
+            +- Scan parquet  (1)
+
+
+(1) Scan parquet 
+Output [2]: [new_cases#2086, year#2102]
+Batched: true
+Location: InMemoryFileIndex [file:/C:/Users/HP/Documents/covid19-spark-bigdata/data/gold/kpi_weekly_country]
+PartitionFilters: [isnotnull(year#2102), (year#2102 = 2022)]
+ReadSchema: struct<new_cases:double>
+
+(2) Project
+Output [1]: [new_cases#2086]
+Input [2]: [new_cases#2086, year#2102]
+
+(3) HashAggregate
+Input [1]: [new_cases#2086]
+Keys: []
+Functions [1]: [partial_sum(new_cases#2086)]
+Aggregate Attributes [1]: [sum#2171]
+Results [1]: [sum#2172]
+
+(4) Exchange
+Input [1]: [sum#2172]
+Arguments: SinglePartition, ENSURE_REQUIREMENTS, [plan_id=2944]
+
+(5) HashAggregate
+Input [1]: [sum#2172]
+Keys: []
+Functions [1]: [sum(new_cases#2086)]
+Aggregate Attributes [1]: [sum(new_cases#2086)#2170]
+Results [1]: [sum(new_cases#2086)#2170 AS total_cases_2022#2149]
+
+(6) AdaptiveSparkPlan
+Output [1]: [total_cases_2022#2149]
+Arguments: isFinalPlan=false
+
+

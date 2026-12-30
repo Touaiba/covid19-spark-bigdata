@@ -15,7 +15,6 @@ Vues (cahier de charge) :
   4. Audit qualité et couverture
 
 Usage (venv activé, depuis la racine du repo) :
-    pip install streamlit
     streamlit run app.py
 Puis ouvrir http://localhost:8501
 """
@@ -110,7 +109,6 @@ def main():
     corr = gold["kpi_socio_eco_correlations"]
     coverage = load_coverage()
 
-
     # ---- Filtres communs -------------------------------------------------
     st.sidebar.header("Filtres")
     countries = sorted(weekly["location"].dropna().unique().tolist())
@@ -118,6 +116,10 @@ def main():
     selected = st.sidebar.multiselect(
         "Pays", countries, default=default_countries or countries[:3]
     )
+    if not selected:
+        st.warning("Choisissez au moins un pays.")
+        st.stop()
+
     min_date = weekly["week_end_sunday"].min().date()
     max_date = weekly["week_end_sunday"].max().date()
     date_range = st.sidebar.date_input(
@@ -169,6 +171,10 @@ def main():
                 values="incidence_ma4_per_100k",
             )
             st.line_chart(pivot)
+            st.caption(
+                "Lecture prudente : la baisse apparente des cas après 2022 s'explique aussi "
+                "par le recul du nombre de pays déclarants actifs à l'OMS (232 en 2022 → 99 en 2026)."
+            )
 
         st.subheader("Variation inter-hebdomadaire des nouveaux cas (%)")
         if not w.empty:
@@ -180,9 +186,25 @@ def main():
 
         st.subheader("Létalité apparente (CFR, %) et positivité des tests (%)")
         if not w.empty:
-            st.line_chart(
-                w.pivot_table(index="week_end_sunday", columns="location", values="cfr_pct")
+            hide_cfr_outliers = st.checkbox(
+                "Masquer les valeurs aberrantes de début 2020 (CFR > 20 %)", value=True
             )
+            cfr_df = w.copy()
+            if hide_cfr_outliers:
+                cfr_df.loc[cfr_df["cfr_pct"] > 20, "cfr_pct"] = None
+            st.line_chart(
+                cfr_df.pivot_table(
+                    index="week_end_sunday", columns="location", values="cfr_pct"
+                )
+            )
+           
+            if hide_cfr_outliers and (w["cfr_pct"] > 20).any():
+                st.caption(
+                    "Note d'audit : certaines semaines de début 2020 dépassent 20 % "
+                    "(ex. France > 100 000 % en raison d'un très faible dénominateur de cas cumulés). "
+                    "Décochez la case pour afficher les valeurs brutes Gold."
+                )
+        
             st.caption("Positivité moyenne (tests, jusqu'en juin 2022) :")
             st.line_chart(
                 w.pivot_table(index="week_end_sunday", columns="location", values="positivity_pct")
@@ -193,7 +215,13 @@ def main():
             socio.sort_values("deaths_per_million_final", ascending=False)
             .head(10)[["location", "deaths_per_million_final", "cfr_final_pct"]]
         )
-        st.bar_chart(top.set_index("location")["deaths_per_million_final"])
+        st.bar_chart(
+            top,
+            x="location",
+            y="deaths_per_million_final",
+            horizontal=True,
+            sort="-deaths_per_million_final",
+        )
         st.dataframe(top, width="stretch")
 
     # ---- Vue 2 : Hôpitaux et vaccins ------------------------------------
@@ -245,6 +273,7 @@ def main():
                 values="fully_vaccinated_per_hundred",
             )
             if vacc_pivot.notna().any().any():
+                st.caption("Vaccination complète (pour 100 habitants) :")
                 st.line_chart(vacc_pivot)
             else:
                 st.info("Aucune donnée de vaccination pour cette sélection.")
@@ -253,6 +282,7 @@ def main():
                 values="boosters_per_hundred",
             )
             if boost_pivot.notna().any().any():
+                st.caption("Rappels / boosters (pour 100 habitants) :")
                 st.line_chart(boost_pivot)
             else:
                 st.info("Aucune donnée de rappels pour cette sélection.")
@@ -269,8 +299,10 @@ def main():
     with tab3:
         st.header("Surmortalité et équité socio-économique")
         st.subheader("P-score de surmortalité — moyenne et pic, par cadence")
+        n_w = excess[excess["cadence"] == "W"]["location"].nunique()
+        n_m = excess[excess["cadence"] == "M"]["location"].nunique()
         st.caption(
-            "Cadence W : 55 pays hebdomadaires. Cadence M : 75 pays mensuels. "
+            f"Cadence W : {n_w} entités hebdomadaires. Cadence M : {n_m} entités mensuelles. "
             "Les deux cadences ne sont jamais mélangées."
         )
         cad = st.selectbox("Cadence", ["W", "M"])
@@ -282,7 +314,13 @@ def main():
         top_ex_chart = top_ex.assign(
             label=top_ex["location"] + " (" + top_ex["year"].astype(str) + ")"
         )
-        st.bar_chart(top_ex_chart.set_index("label")["p_score_max"])
+        st.bar_chart(
+            top_ex_chart,
+            x="label",
+            y="p_score_max",
+            horizontal=True,
+            sort="-p_score_max",
+        )
         st.dataframe(top_ex, width="stretch")
 
         st.subheader("Corrélations (Spark SQL corr, Gold)")

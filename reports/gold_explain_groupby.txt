@@ -1,0 +1,23 @@
+== Parsed Logical Plan ==
+'Aggregate ['iso_code, 'location, 'cadence, 'year], ['iso_code, 'location, 'cadence, 'year, 'AVG('p_scores_all_ages) AS p_score_mean#80, 'MAX('p_scores_all_ages) AS p_score_max#81, 'MIN('p_scores_all_ages) AS p_score_min#82, 'COUNT(1) AS periods_count#83, 'MAX('is_linked_to_dim_pays) AS is_linked_to_dim_pays#84]
++- 'UnresolvedRelation [fact_excess_mortality], [], false
+
+== Analyzed Logical Plan ==
+iso_code: string, location: string, cadence: string, year: int, p_score_mean: double, p_score_max: double, p_score_min: double, periods_count: bigint, is_linked_to_dim_pays: boolean
+Aggregate [iso_code#50, location#51, cadence#53, year#55], [iso_code#50, location#51, cadence#53, year#55, avg(p_scores_all_ages#54) AS p_score_mean#80, max(p_scores_all_ages#54) AS p_score_max#81, min(p_scores_all_ages#54) AS p_score_min#82, count(1) AS periods_count#83L, max(is_linked_to_dim_pays#57) AS is_linked_to_dim_pays#84]
++- SubqueryAlias fact_excess_mortality
+   +- View (`fact_excess_mortality`, [iso_code#50, location#51, period_end_date#52, cadence#53, p_scores_all_ages#54, year#55, month#56, is_linked_to_dim_pays#57])
+      +- Relation [iso_code#50,location#51,period_end_date#52,cadence#53,p_scores_all_ages#54,year#55,month#56,is_linked_to_dim_pays#57] parquet
+
+== Optimized Logical Plan ==
+Aggregate [iso_code#50, location#51, cadence#53, year#55], [iso_code#50, location#51, cadence#53, year#55, avg(p_scores_all_ages#54) AS p_score_mean#80, max(p_scores_all_ages#54) AS p_score_max#81, min(p_scores_all_ages#54) AS p_score_min#82, count(1) AS periods_count#83L, max(is_linked_to_dim_pays#57) AS is_linked_to_dim_pays#84]
++- Project [iso_code#50, location#51, cadence#53, p_scores_all_ages#54, year#55, is_linked_to_dim_pays#57]
+   +- Relation [iso_code#50,location#51,period_end_date#52,cadence#53,p_scores_all_ages#54,year#55,month#56,is_linked_to_dim_pays#57] parquet
+
+== Physical Plan ==
+AdaptiveSparkPlan isFinalPlan=false
++- HashAggregate(keys=[iso_code#50, location#51, cadence#53, year#55], functions=[avg(p_scores_all_ages#54), max(p_scores_all_ages#54), min(p_scores_all_ages#54), count(1), max(is_linked_to_dim_pays#57)], output=[iso_code#50, location#51, cadence#53, year#55, p_score_mean#80, p_score_max#81, p_score_min#82, periods_count#83L, is_linked_to_dim_pays#84])
+   +- Exchange hashpartitioning(iso_code#50, location#51, cadence#53, year#55, 8), ENSURE_REQUIREMENTS, [plan_id=375]
+      +- HashAggregate(keys=[iso_code#50, location#51, cadence#53, year#55], functions=[partial_avg(p_scores_all_ages#54), partial_max(p_scores_all_ages#54), partial_min(p_scores_all_ages#54), partial_count(1), partial_max(is_linked_to_dim_pays#57)], output=[iso_code#50, location#51, cadence#53, year#55, sum#96, count#97L, max#98, min#99, count#100L, max#101])
+         +- FileScan parquet [iso_code#50,location#51,cadence#53,p_scores_all_ages#54,year#55,is_linked_to_dim_pays#57] Batched: true, DataFilters: [], Format: Parquet, Location: InMemoryFileIndex(1 paths)[file:/C:/Users/HP/Documents/covid19-spark-bigdata/data/silver/fact_exc..., PartitionFilters: [], PushedFilters: [], ReadSchema: struct<iso_code:string,location:string,cadence:string,p_scores_all_ages:double,year:int,is_linked...
+
