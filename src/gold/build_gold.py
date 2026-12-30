@@ -137,7 +137,7 @@ def build_gold() -> None:
         .withColumn(
             "new_cases_wow_pct",
             F.when(
-                (F.col("new_cases_lag1").isNotNull()) & (F.col("new_cases_lag1") != 0),
+                (F.col("new_cases_lag1").isNotNull()) & (F.col("new_cases_lag1") > 0),
                 (F.col("new_cases") - F.col("new_cases_lag1"))
                 / F.col("new_cases_lag1") * 100,
             ),
@@ -325,7 +325,7 @@ def build_gold() -> None:
         f"Gold a perdu {n_fact_silver - n_weekly} lignes Silver ! ({n_weekly} vs {n_fact_silver})"
     n_hosp = kpi_hosp_r.count()
     n_excess = assert_unique_pk(
-        kpi_excess_r, ["iso_code", "cadence", "year"], "kpi_excess_mortality"
+        kpi_excess_r, ["location", "cadence", "year"], "kpi_excess_mortality"
     )
     n_socio = assert_unique_pk(kpi_socio_r, ["iso_code"], "kpi_socio_eco_summary")
 

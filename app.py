@@ -15,7 +15,7 @@ Vues (cahier de charge) :
   4. Audit qualité et couverture
 
 Usage (venv activé, depuis la racine du repo) :
-    pip install streamlit plotly
+    pip install streamlit
     streamlit run app.py
 Puis ouvrir http://localhost:8501
 """
@@ -43,6 +43,12 @@ def load_gold():
     ]:
         path = GOLD / name
         out[name] = pd.read_parquet(path)
+    out["kpi_weekly_country"]["week_end_sunday"] = pd.to_datetime(
+        out["kpi_weekly_country"]["week_end_sunday"]
+    )
+    out["kpi_hospital_vacc"]["week_end_sunday"] = pd.to_datetime(
+        out["kpi_hospital_vacc"]["week_end_sunday"]
+    )
     return out
 
 
@@ -104,7 +110,6 @@ def main():
     corr = gold["kpi_socio_eco_correlations"]
     coverage = load_coverage()
 
-    weekly["week_end_sunday"] = pd.to_datetime(weekly["week_end_sunday"])
 
     # ---- Filtres communs -------------------------------------------------
     st.sidebar.header("Filtres")
@@ -189,7 +194,7 @@ def main():
             .head(10)[["location", "deaths_per_million_final", "cfr_final_pct"]]
         )
         st.bar_chart(top.set_index("location")["deaths_per_million_final"])
-        st.dataframe(top, use_container_width=True)
+        st.dataframe(top, width="stretch")
 
     # ---- Vue 2 : Hôpitaux et vaccins ------------------------------------
     with tab2:
@@ -202,7 +207,6 @@ def main():
             f"Exemple : le Maroc a 0 semaine avec données hospitalières."
         )
         hv = hosp_vacc[hosp_vacc["location"].isin(selected)].copy()
-        hv["week_end_sunday"] = pd.to_datetime(hv["week_end_sunday"])
         hv = hv[(hv["week_end_sunday"] >= start) & (hv["week_end_sunday"] <= end)]
 
         st.subheader("Charge hospitalière (patients par million, moyenne hebdomadaire)")
@@ -275,11 +279,14 @@ def main():
             ex.sort_values("p_score_max", ascending=False)
             .head(15)[["location", "year", "p_score_mean", "p_score_max", "periods_count"]]
         )
-        st.bar_chart(top_ex.set_index("location")["p_score_max"])
-        st.dataframe(top_ex, use_container_width=True)
+        top_ex_chart = top_ex.assign(
+            label=top_ex["location"] + " (" + top_ex["year"].astype(str) + ")"
+        )
+        st.bar_chart(top_ex_chart.set_index("label")["p_score_max"])
+        st.dataframe(top_ex, width="stretch")
 
         st.subheader("Corrélations (Spark SQL corr, Gold)")
-        st.dataframe(corr, use_container_width=True)
+        st.dataframe(corr, width="stretch")
         st.caption(
             "Lecture : plus la part des 65 ans et plus est élevée, plus les "
             "décès par million sont élevés (r ≈ +0,68). Plus le PIB/habitant "
@@ -304,7 +311,7 @@ def main():
         st.dataframe(
             weekly["source_flag"].value_counts().rename_axis("source_flag")
             .reset_index(name="lignes"),
-            use_container_width=True,
+            width="stretch",
         )
         st.write(
             "OWID_ONLY : semaines avec OWID seulement. BOTH : les deux sources. "
@@ -322,19 +329,19 @@ def main():
 
         st.subheader("Corrections ISO et encodage")
         st.write(
-            "- Namibie : code ISO-2 forcé à NA (362 lignes OMS concernées).\n"
+            "- Namibie : code ISO-2 forcé à NA (363 lignes OMS concernées).\n"
             "- 5 noms OMS réparés en UTF-8 : Saint Barthélemy, Curaçao, "
             "Côte d'Ivoire, Réunion, Türkiye.\n"
             "- 6 entités maritimes WHO_region='OTHER' exclues.\n"
             "- 2 entités de surmortalité non liées à dim_pays : "
             "England & Wales, Transnistria.\n"
-            "- 31 lignes avec correction OMS (new_cases négatifs) conservées."
+            "- 31 lignes avec correction OMS (New_cases < 0 ou New_deaths < 0 : 18 cas, 13 décès en Silver ; 1 ligne d'incidence négative en Gold) conservées."
         )
 
         if coverage is not None:
             st.subheader("Complétude par pays (Silver, country_coverage)")
             cov = coverage.sort_values("weeks_with_hosp", ascending=False)
-            st.dataframe(cov, use_container_width=True)
+            st.dataframe(cov, width="stretch")
             st.write(
                 "Exemple : Maroc — 363 semaines, 0 sem. hôpital, "
                 "121 sem. tests, 103 sem. vaccination."

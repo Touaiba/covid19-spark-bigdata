@@ -3,13 +3,13 @@ Pipeline Batch PySpark (Bronze / Silver / Gold) et tableau de bord Streamlit sur
 dynamique mondiale de la COVID-19, à partir des données Our World in Data (OWID) et
 de l'Organisation mondiale de la Santé (OMS).
 Groupe G21 — IDBI S5, EST Tétouan — Pr. Manar Kassou
-Siraj Lassad — P2 : couche Gold (7 KPI, 4 tables, explain()), Streamlit,
+Siraj Eddine Lahriki — P2 : couche Gold (7 KPI, 5 tables, explain()), Streamlit,
   validation manuelle
 Touaiba Abjeou — P1 : Bronze, Silver et contrôles qualité
 Livrables : 2 janvier 2027 — Présentation : 7 janvier 2027, 13h23 (10 minutes).
 Données
 Source : https://www.kaggle.com/datasets/joebeachcapital/coronavirus-covid-19-cases-daily-updates
-7 fichiers CSV, 1 792 401 lignes au total :
+7 fichiers CSV, 1 792 641 lignes au total :
 Fichier
 Contenu
 coverage.csv
@@ -55,6 +55,7 @@ Arborescence
 │   ├── silver/               # Tables Silver en Parquet
 │   └── gold/                 # Tables Gold en Parquet
 ├── reports/
+│   ├── silver_summary.json   # Effectifs et contrôles qualité Silver
 │   ├── gold_summary.json     # Effectifs, corrélations, contrôle Maroc
 │   └── gold_explain.txt      # Plan explain() de l'agrégation KPI 1-3
 ├── requirements.txt
@@ -63,24 +64,24 @@ Arborescence
     ├── bronze/
     ├── common/               # Session Spark, configuration
     ├── gold/
-    │   └── build_gold.py     # Couche Gold : 7 KPI, 4 tables, explain()
+    │   └── build_gold.py     # Couche Gold : 7 KPI, 5 tables, explain()
     └── silver/
 Installation et exécution
 Prérequis : Python 3.11+, Java (JDK 17), PySpark 4.3.0.
-Sur Windows, Spark exige winutils.exe / hadoop.dll (Hadoop 3.4.0) dans
+Sur Windows, Spark exige winutils.exe / hadoop.dll (Hadoop 3.3.6 / 3.4.0) dans
 C:\hadoop\bin avec HADOOP_HOME=C:\hadoop.
 # 1. Environnement virtuel et dépendances
 python -m venv covid19-venv
 .\covid19-venv\Scripts\Activate.ps1
 pip install -r requirements.txt
-pip install streamlit plotly
+# streamlit est déjà inclus dans requirements.txt
 
 # 2. Placer les 7 CSV dans data/bronze/
 
 # 3. Bronze + Silver + contrôles qualité
 .\run_p1.ps1
 
-# 4. Gold : 7 KPI, 4 tables, explain()
+# 4. Gold : 7 KPI, 5 tables, explain()
 python -m src.gold.build_gold
 
 # 5. Tableau de bord
